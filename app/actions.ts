@@ -4,12 +4,14 @@ import { nanoid } from "nanoid";
 import { prisma } from "@/lib/prisma";
 import { createLinkSchema } from "@/lib/validations";
 
-export type ActionState =
-  | { success: true; slug: string }
-  | { error: Record<string, string[]> };
+export type ActionState = {
+  success: boolean;
+  slug?: string;
+  error?: Record<string, string[]>;
+};
 
 export async function createLink(
-  _prevState: ActionState | null,
+  prevState: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
   const parsed = createLinkSchema.safeParse({
@@ -18,7 +20,13 @@ export async function createLink(
   });
 
   if (!parsed.success) {
-    return { error: parsed.error.flatten().fieldErrors };
+    const fieldErrors = parsed.error.flatten().fieldErrors;
+    const flat: Record<string, string[]> = {};
+    for (const key of Object.keys(fieldErrors)) {
+      const vals = (fieldErrors as Record<string, string[]>)[key];
+      if (vals.length > 0) flat[key] = vals;
+    }
+    return { success: false, error: flat };
   }
 
   const { url, slug } = parsed.data;
@@ -26,7 +34,7 @@ export async function createLink(
 
   const existing = await prisma.link.findUnique({ where: { slug: finalSlug } });
   if (existing) {
-    return { error: { slug: ["That slug is already taken"] } };
+    return { success: false, error: { slug: ["That slug is already taken"] } };
   }
 
   const link = await prisma.link.create({

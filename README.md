@@ -1,36 +1,115 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🔗 Link Shortener
+
+A lightweight, no-login URL shortening service. Paste a URL, get a short link instantly.
+
+## Stack
+
+- **Next.js 16** — App Router, Server Actions, Turbopack
+- **Tailwind CSS v4** — CSS-first configuration
+- **shadcn/ui** — UI components
+- **Prisma** — ORM
+- **PostgreSQL** — Database
+- **nanoid** — Short ID generation
+- **Zod** — Validation
 
 ## Getting Started
 
-First, run the development server:
+### 1. Install dependencies
+
+```bash
+npm install
+```
+
+### 2. Set up the database
+
+Create a PostgreSQL database, then configure:
+
+```bash
+cp .env.local .env.local.example
+# Edit .env.local with your DATABASE_URL
+```
+
+Run the migration:
+
+```bash
+npm run db:push        # Push schema to DB (no migration files)
+# or
+npm run db:migrate     # Create migration files
+```
+
+### 3. Start the dev server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Features
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- ✅ URL shortening with auto-generated slugs
+- ✅ Optional custom slugs
+- ✅ Server-side click tracking
+- ✅ REST API (`POST /api/links`)
+- ✅ Edge runtime redirects (< 100ms)
+- ✅ Zod validation (server + client)
+- ✅ Responsive, accessible UI
 
-## Learn More
+## API
 
-To learn more about Next.js, take a look at the following resources:
+### `POST /api/links`
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+**Request body:**
+```json
+{
+  "url": "https://example.com/very/long/url",
+  "slug": "custom-slug"  // optional
+}
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+**201 Response:**
+```json
+{
+  "slug": "custom-slug",
+  "shortUrl": "http://localhost:3000/custom-slug",
+  "originalUrl": "https://example.com/very/long/url"
+}
+```
 
-## Deploy on Vercel
+**409 Conflict:** Slug already taken
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Project Structure
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+/
+├── app/
+│   ├── [slug]/route.ts      ← redirect handler (edge)
+│   ├── api/links/route.ts   ← POST API
+│   ├── page.tsx             ← landing page
+│   ├── not-found.tsx        ← 404 page
+│   ├── error.tsx            ← global error boundary
+│   ├── layout.tsx
+│   └── actions.ts           ← server actions
+├── components/
+│   ├── ui/                  ← shadcn-style components
+│   └── shorten-form.tsx     ← main form + result card
+├── lib/
+│   ├── prisma.ts
+│   ├── validations.ts       ← Zod schemas
+│   └── utils.ts
+├── prisma/
+│   └── schema.prisma
+└── .env.local
+```
+
+## Commands
+
+| Command | Description |
+|---------|-------------|
+| `npm run dev` | Start dev server with Turbopack |
+| `npm run build` |生产 build |
+| `npm run start` | Start production server |
+| `npm run db:generate` | Generate Prisma client |
+| `npm run db:migrate` | Run migrations |
+| `npm run db:push` | Push schema to DB |
+| `npm run db:studio` | Open Prisma Studio |

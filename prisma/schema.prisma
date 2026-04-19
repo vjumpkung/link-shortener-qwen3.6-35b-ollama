@@ -13,4 +13,7 @@ model Link {
   originalUrl String
   clicks      Int      @default(0)
   createdAt   DateTime @default(now())
+
+  @@index([slug])
+  @@index([createdAt])
 }

@@ -8,8 +8,12 @@ export async function POST(req: Request) {
   const parsed = createLinkSchema.safeParse(body);
 
   if (!parsed.success) {
+    const details: Record<string, string> = {};
+    for (const [key, issue] of Object.entries(parsed.error.flatten().fieldErrors)) {
+      if (issue.length > 0) details[key] = issue[0];
+    }
     return NextResponse.json(
-      { error: parsed.error.flatten() },
+      { error: "Validation failed", details },
       { status: 400 },
     );
   }
@@ -17,21 +21,16 @@ export async function POST(req: Request) {
   const { url, slug } = parsed.data;
   const finalSlug = slug ?? nanoid(7);
 
-  const existing = await prisma.link.findUnique({
-    where: { slug: finalSlug },
-  });
+  const existing = await prisma.link.findUnique({ where: { slug: finalSlug } });
   if (existing) {
-    return NextResponse.json(
-      { error: "Slug already taken" },
-      { status: 409 },
-    );
+    return NextResponse.json({ error: "Slug already taken" }, { status: 409 });
   }
 
   const link = await prisma.link.create({
     data: { slug: finalSlug, originalUrl: url },
   });
 
-  const base = process.env.NEXT_PUBLIC_BASE_URL;
+  const base = process.env.NEXT_PUBLIC_BASE_URL ?? "http://localhost:3000";
   return NextResponse.json(
     {
       slug: link.slug,

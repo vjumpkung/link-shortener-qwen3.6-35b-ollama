@@ -1,21 +1,21 @@
-import { after } from "next/navigation";
-import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { after } from 'next/server';
+import { NextResponse } from 'next/server';
+import { prisma } from '@/lib/prisma';
 
-export const runtime = "edge";
 
 export async function GET(
-  _req: Request,
-  { params }: { params: { slug: string } },
+  req: Request,
+  { params }: { params: Promise<{ slug: string }> },
 ) {
-  const link = await prisma.link.findUnique({
-    where: { slug: params.slug },
-  });
+  const { slug } = await params;
+
+  const link = await prisma.link.findUnique({ where: { slug } });
 
   if (!link) {
-    return NextResponse.redirect(new URL("/not-found", _req.url));
+    return NextResponse.redirect(new URL('/not-found', req.url));
   }
 
+  // Increment click count asynchronously — no latency impact on redirect
   after(async () => {
     await prisma.link.update({
       where: { id: link.id },

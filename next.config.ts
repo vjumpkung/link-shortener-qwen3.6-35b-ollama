@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 
-const config: NextConfig = {};
+const config: NextConfig = {
+  // Turbopack is the default in Next.js 16
+};
 
 export default config;

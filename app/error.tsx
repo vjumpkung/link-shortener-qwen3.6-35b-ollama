@@ -1,24 +1,45 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import { useEffect } from "react";
+import { useEffect, useRef, useCallback } from "react";
 
-export default function Error({
-  error,
-  reset,
-}: {
+const ErrorPage: React.FC<{
   error: Error & { digest?: string };
   reset: () => void;
-}) {
+}> = ({ error, reset }) => {
+  const hasLogged = useRef(false);
+
   useEffect(() => {
-    console.error(error);
+    if (!hasLogged.current) {
+      hasLogged.current = true;
+      console.error(error);
+    }
   }, [error]);
 
+  const handleReset = useCallback(() => {
+    reset();
+  }, [reset]);
+
   return (
-    <div className="flex min-h-[60vh] flex-col items-center justify-center gap-6 px-4 text-center">
-      <h1 className="text-4xl font-bold tracking-tight">Something went wrong</h1>
-      <p className="text-muted-foreground">{error.message || "An unexpected error occurred."}</p>
-      <Button onClick={() => reset()}>Try again</Button>
-    </div>
+    <main className="flex min-h-screen items-center justify-center px-4">
+      <div className="text-center">
+        <p className="text-7xl font-bold text-brand">500</p>
+        <h1 className="mt-4 text-2xl font-semibold">Something went wrong</h1>
+        <p className="mt-2 text-muted-foreground">
+          An unexpected error occurred. Please try again.
+        </p>
+        <button
+          type="button"
+          onClick={handleReset}
+          className="mt-6 inline-flex h-10 items-center justify-center rounded-md bg-brand px-6 text-sm font-medium text-brand-foreground transition-colors hover:bg-brand/90 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring/50"
+        >
+          Try again
+        </button>
+        {error.digest && (
+          <p className="mt-8 text-xs text-muted-foreground font-mono">{error.digest}</p>
+        )}
+      </div>
+    </main>
   );
-}
+};
+
+export default ErrorPage;
